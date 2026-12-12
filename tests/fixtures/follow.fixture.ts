@@ -1,5 +1,5 @@
 import { TApiResponse } from '@/api/common/common.type'
-import { TFollowEdge } from '@/api/follow/follow.types'
+import { TFollowEdge, TFollowList } from '@/api/follow/follow.types'
 
 export const mockFollowEdge: TFollowEdge = {
   id: 'edge-1',
@@ -14,4 +14,23 @@ export const mockFollowEdge: TFollowEdge = {
 export const mockFollowActionAcceptResponse: TApiResponse<TFollowEdge> = {
   data: mockFollowEdge,
   message: 'Accepted',
+}
+
+export const mockFollowResponse: TApiResponse<TFollowEdge> = {
+  data: mockFollowEdge,
+  message: 'Followed',
+}
+
+export const mockFollowList: TFollowList = {
+  data: [
+    {
+      id: 'user-1',
+      name: 'Ada',
+      image: null,
+      followedAt: '2026-11-09T00:01:00.000Z',
+    },
+  ],
+  total: 1,
+  limit: 20,
+  offset: 0,
 }
