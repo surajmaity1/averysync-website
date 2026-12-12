@@ -4,7 +4,68 @@ import { axiosAPIClient } from '@/libs/axios-api-client'
 import {
   mockFollowActionAcceptResponse,
   mockFollowEdge,
+  mockFollowList,
+  mockFollowResponse,
 } from '../fixtures/follow.fixture'
+
+const userId = mockFollowEdge.followeeId
+
+describe('FollowApi follows endpoint (/v1/users/:id/follows)', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('follow sends POST /v1/users/:id/follows and returns the follow edge', async () => {
+    const postSpy = vi
+      .spyOn(axiosAPIClient, 'post')
+      .mockResolvedValueOnce({ data: mockFollowResponse })
+
+    const result = await FollowApi.follow.fn({ userId })
+
+    expect(postSpy).toHaveBeenCalledWith(`/v1/users/${userId}/follows`, {})
+    expect(result).toEqual(mockFollowEdge)
+  })
+
+  it('unfollow sends DELETE /v1/users/:id/follows', async () => {
+    const deleteSpy = vi
+      .spyOn(axiosAPIClient, 'delete')
+      .mockResolvedValueOnce({ data: null, status: 204 })
+
+    await FollowApi.unfollow.fn({ userId })
+
+    expect(deleteSpy).toHaveBeenCalledWith(`/v1/users/${userId}/follows`)
+  })
+
+  it('listFollowers sends GET /v1/users/:id/follows?type=followers with pagination', async () => {
+    const getSpy = vi
+      .spyOn(axiosAPIClient, 'get')
+      .mockResolvedValueOnce({ data: mockFollowList })
+
+    const result = await FollowApi.listFollowers.fn({
+      userId,
+      limit: 20,
+      offset: 0,
+    })
+
+    expect(getSpy).toHaveBeenCalledWith(`/v1/users/${userId}/follows`, {
+      params: { type: 'followers', limit: 20, offset: 0 },
+    })
+    expect(result).toEqual(mockFollowList)
+  })
+
+  it('listFollowing sends GET /v1/users/:id/follows?type=following', async () => {
+    const getSpy = vi
+      .spyOn(axiosAPIClient, 'get')
+      .mockResolvedValueOnce({ data: mockFollowList })
+
+    const result = await FollowApi.listFollowing.fn({ userId })
+
+    expect(getSpy).toHaveBeenCalledWith(`/v1/users/${userId}/follows`, {
+      params: { type: 'following' },
+    })
+    expect(result).toEqual(mockFollowList)
+  })
+})
 
 describe('FollowApi.followRequestAction', () => {
   beforeEach(() => {

@@ -25,7 +25,7 @@ export const FollowApi = {
     key: ['followApi.follow'],
     fn: async ({ userId }: FollowTargetDTO): Promise<TFollowEdge> => {
       const { data } = await axiosAPIClient.post<TApiResponse<TFollowEdge>>(
-        `/v1/users/${userId}/follow`,
+        `/v1/users/${userId}/follows`,
         {},
       )
 
@@ -36,7 +36,7 @@ export const FollowApi = {
   unfollow: {
     key: ['followApi.unfollow'],
     fn: async ({ userId }: FollowTargetDTO): Promise<void> => {
-      await axiosAPIClient.delete(`/v1/users/${userId}/follow`)
+      await axiosAPIClient.delete(`/v1/users/${userId}/follows`)
     },
   },
   listFollowers: {
@@ -46,8 +46,8 @@ export const FollowApi = {
       ...pagination
     }: ListFollowUsersDTO): Promise<TFollowList> => {
       const { data } = await axiosAPIClient.get<TFollowList>(
-        `/v1/users/${userId}/followers`,
-        { params: paginationParams(pagination) },
+        `/v1/users/${userId}/follows`,
+        { params: { type: 'followers', ...paginationParams(pagination) } },
       )
 
       return data
@@ -60,8 +60,8 @@ export const FollowApi = {
       ...pagination
     }: ListFollowUsersDTO): Promise<TFollowList> => {
       const { data } = await axiosAPIClient.get<TFollowList>(
-        `/v1/users/${userId}/following`,
-        { params: paginationParams(pagination) },
+        `/v1/users/${userId}/follows`,
+        { params: { type: 'following', ...paginationParams(pagination) } },
       )
 
       return data
